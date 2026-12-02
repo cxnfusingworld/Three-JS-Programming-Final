@@ -27,7 +27,7 @@ class DataManagerCreator {
 	 * @returns {GameData[K]}
 	 */
 	get(key) {
-		let savedData = localStorage.get(key);
+		let savedData = localStorage.getItem(key);
 		if (!savedData) return TemplateData[key];
 
 		let goalType = typeof(TemplateData[key]);
@@ -45,6 +45,22 @@ class DataManagerCreator {
 	set(key, value) {
 		let goalType = typeof(TemplateData[key]);
 		if (goalType === "string" || goalType === "number") localStorage.setItem(key, String(value));
+	}
+
+	/**
+	 * @template {keyof GameData} K
+	 * @param {K} key
+	 * @param {number} amount
+	 */
+	increment(key, amount) {
+		let goalType = typeof(TemplateData[key]);
+		if (goalType !== "number") {
+			console.log("Attempted to increment non-number data.");
+			return;
+		}
+
+		this.set(key, this.get(key) + amount);
+		console.log(`${key} was incremented by [${amount}], new amount: [${this.get(key)}].`);
 	}
 }
 

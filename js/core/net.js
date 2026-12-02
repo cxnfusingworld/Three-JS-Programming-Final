@@ -78,7 +78,6 @@ import { sleep } from './utils.js';
  *  PLAYER_UPDATE: SyncType_PlayerUpdate,
  *  PLAYER_ADDED: SyncType_PlayerAdded,
  *  PLAYER_SPAWN_UPDATE: SyncType_PlayerSpawnUpdate,
- *  PLAYER_KILLS_UPDATE: SyncType_PlayerKillsUpdate,
  *  INVOKE_OTHERS: SyncType_InvokeOtherPlayers,
  *  SPAWN_EFFECT: SyncType_SpawnEffect,
  *  DAMAGE: SyncType_Damage,
@@ -192,7 +191,6 @@ function initPlayer(conn) {
 
 peer.on('open', (id) => {
 	console.log('My peer ID is: ' + id);
-	// document.getElementById('my-id').innerText = id;
 	clientId = id;
 });
 

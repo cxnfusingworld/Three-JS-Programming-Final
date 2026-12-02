@@ -1,11 +1,11 @@
 # Three.js Programming Final
 Created for my "Intro to Programming" final school project.
 Action fighter with basic movement, abilities, and gameplay.
-FFA and Deathmatch (WIP) gamemodes, with support for locally hosted servers.
+FFA and Elimination (WIP) gamemodes, with support for locally hosted servers.
 
 ### How to Play
 * Player 1:
-   * Click `Host FFA` or `Host Deathmatch` in the main menu.
+   * Click `Host FFA` or `Host Elimination` in the main menu.
   * Copy the room code using the `Copy Code` button in the top right.
   * Give that code to a friend to play with.
 * Player 2 *(or more)*: 

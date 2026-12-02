@@ -15,6 +15,12 @@ import { State } from './state.js';
  * }} ApplyVelocityData
  */
 
+//~ Constants
+
+const SFXMap = {
+	hit: new Audio(".././assets/sfx/Hit5.wav"),
+}
+
 //~ Public API
 
 export class InputHandler {
@@ -176,4 +182,15 @@ export function applyVelocity(data) {
  */
 export function sleep(ms) {
 	return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+/**
+ * @param {keyof typeof SFXMap} name
+ */
+export function playSound(name) {
+	let sound = SFXMap[name];
+	if (!sound) return;
+
+	sound.currentTime = 0;
+	sound.play().catch(reason => console.log("[Error] Audio play blocked:", reason));
 }

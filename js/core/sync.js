@@ -5,8 +5,9 @@ import { getClientId, onDataRecieved, onPlayerAdded, onPlayerRemoved, sendData }
 import { State } from './state.js';
 import { Enum } from './enums.js';
 import { EffectRegistry } from './effectRegistry.js';
-import { applyVelocity } from './utils.js';
+import { applyVelocity, playSound } from './utils.js';
 import { updateDeathScreen, updateHealthUI, updateLeaderboardUI, updateOverheadUI, updateOverheadUIs } from './ui.js';
+import { DataManager } from './data.js';
 
 //~ Constants
 
@@ -134,7 +135,6 @@ onDataRecieved(Enum.SyncType.Damage, (data) => {
 
 	console.log(`Took ${data.damage} damage, now at ${State.Player.health} HP.`);
 	if (State.Player.health <= 0) {
-		console.log("You died.");
 		updateDeathScreen(true);
 
 		sendData(Enum.SyncType.PlayerKilled, {
@@ -147,10 +147,13 @@ onDataRecieved(Enum.SyncType.Damage, (data) => {
 		id: getClientId(),
 		health: State.Player.health,
 	});
+
+	playSound("hit");
 }, "DAMAGE_SYNC");
 
 onDataRecieved(Enum.SyncType.PlayerKilled, () => {
 	State.Kills++;
+	DataManager.increment("Currency", 10);
 
 	sendData(Enum.SyncType.PlayerUpdate, {
 		id: getClientId(),
