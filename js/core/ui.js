@@ -286,11 +286,7 @@ DeclineButton.addEventListener("click", () => {
 })
 
 onDataRecieved(Enum.SyncType.Invite, (data) => {
-	if (!!State.GameMode) return;
 	if (data.state === Enum.InviteState.Sent) {
-		let plrData = State.Players[data.id];
-		if (!plrData) return;
-
 		Invite.style.display = "flex";
 	} else if (data.state === Enum.InviteState.Accept) {
 		State.GameMode = Enum.Gamemode.Versus
