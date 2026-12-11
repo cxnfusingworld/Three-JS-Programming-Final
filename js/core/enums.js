@@ -10,6 +10,8 @@ export const Enum = Object.freeze({
 		"SpawnEffect": "SPAWN_EFFECT",
 		"Damage": "DAMAGE",
 		"ApplyVelocity": "APPLY_VELOCITY",
+		"OnConnect": "ON_CONNECT",
+		"Invite": "INVITE",
 	}),
 
 	Ability: Object.freeze({
@@ -17,4 +19,15 @@ export const Enum = Object.freeze({
 		"GroundPound": "GroundPound",
 		"Fireball": "Fireball",
 	}),
+
+	Gamemode: Object.freeze({
+		"Versus": "VERSUS",
+		"FFA": "FFA",
+	}),
+
+	InviteState: Object.freeze({
+		"Sent": "SENT",
+		"Accept": "ACCEPT",
+		"Decline": "DECLINE",
+	})
 });

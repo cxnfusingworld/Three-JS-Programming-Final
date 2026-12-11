@@ -5,6 +5,7 @@ import { World } from "../classes/world.js"
 import { Player } from "../classes/player.js"
 import { DataManager } from "./data.js"
 import { CooldownManager, InputHandler } from "./utils.js"
+import { Enum } from "./enums.js"
 
 //~ Types
 
@@ -30,7 +31,7 @@ import { CooldownManager, InputHandler } from "./utils.js"
  *  CooldownManager: CooldownManager,
  *  DeltaTime: number,
  * 	Kills: number,
- * 	GameMode?: "FFA" | "Deathmatch"
+ * 	GameMode?: Enum["Gamemode"]
  * }} State
  */
 

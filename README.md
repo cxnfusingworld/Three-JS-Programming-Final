@@ -1,17 +1,38 @@
 # Three.js Programming Final
 Created for my "Intro to Programming" final school project.
 Action fighter with basic movement, abilities, and gameplay.
-FFA and Elimination (WIP) gamemodes, with support for locally hosted servers.
+FFA and 1v1 gamemodes, with support for locally hosted servers.
 
 ### How to Play
+<details>
+<summary><b>FFA</b></summary>
+
+- Player 1:
+    - Click `Host FFA` in the main menu.
+    - Copy the room code using the `Copy Code` button in the top right.
+    - Give that code to a friend to play with.
+- Player 2 *(or more)*: 
+    - Paste the code you got into the `Room Code` text box in the main menu.
+    - Press the `Join` button.
+- Done! *<small>*controls below*</small>
+
+</details>
+
+<details>
+<summary><b>1v1</b></summary>
+
+- * Player 1:
+   * Click `Copy Code` in the main menu.
+  * Give that code to the friend you want to 1v1.
+* Player 2: 
+  * Paste the code you got into the `Player Code` text box in the main menu.
+  * Press the `1v1` button.
 * Player 1:
-   * Click `Host FFA` or `Host Elimination` in the main menu.
-  * Copy the room code using the `Copy Code` button in the top right.
-  * Give that code to a friend to play with.
-* Player 2 *(or more)*: 
-  * Paste the code you got into the `Room Code` text box in the main menu.
-  * Press the `Join` button.
+   * Click `Accept` on the invite pop-up in the top right.
 * Done! *<small>*controls below*</small>
+
+</details>
+
 ### Controls
 |Action|Keybind|
 ----|--

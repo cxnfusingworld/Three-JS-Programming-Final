@@ -75,6 +75,21 @@ import { sleep } from './utils.js';
 
 /**
  * @typedef {{
+ * 	id: string,
+ * 	method: Enum["Gamemode"]
+ * 	reply?: boolean
+ * }} SyncType_OnConnect
+ */
+
+/**
+ * @typedef {{
+ * 	id: string,
+ * 	state: Enum["InviteState"]
+ * }} SyncType_Invite
+ */
+
+/**
+ * @typedef {{
  *  PLAYER_UPDATE: SyncType_PlayerUpdate,
  *  PLAYER_ADDED: SyncType_PlayerAdded,
  *  PLAYER_SPAWN_UPDATE: SyncType_PlayerSpawnUpdate,
@@ -82,6 +97,8 @@ import { sleep } from './utils.js';
  *  SPAWN_EFFECT: SyncType_SpawnEffect,
  *  DAMAGE: SyncType_Damage,
  *  APPLY_VELOCITY: SyncType_ApplyVelocity,
+ *  ON_CONNECT: SyncType_OnConnect,
+ * 	INVITE: SyncType_Invite
  * }} SyncTypeData
  */
 
@@ -93,6 +110,7 @@ const DataRecievedCallbacks = {};
 const DataSendingCallbacks = {};
 const PlayerAddedCallbacks = {};
 const PlayerRemovedCallbacks = {};
+const PeerConnOpenedCallbacks = {};
 
 const ConnectedPeers = {}
 
@@ -109,6 +127,11 @@ function initPlayer(conn) {
 	if (ConnectedPeers[conn.peer] === conn) return;
 	if (ConnectedPeers[conn.peer]) ConnectedPeers[conn.peer].close();
 
+	if (Object.keys(ConnectedPeers).length >= 1 && State.GameMode === "1V1") {
+		console.log("Cannot initialize new player while in 1v1.");
+		return;
+	}
+
 	console.log(`Initializing other player with id ${conn.peer}.`);
 
 	ConnectedPeers[conn.peer] = conn;
@@ -121,17 +144,16 @@ function initPlayer(conn) {
 		}
 	};
 
-	Object.values(PlayerAddedCallbacks).forEach(callback => {
-		callback(conn.peer);
-	});
-
+	let connOpenSuccessful = false;
 	let handleDisconnect = () => {
 		if (ConnectedPeers[conn.peer] === conn) {
 			console.log(`Player disconnected: ${conn.peer}`);
 
-			Object.values(PlayerRemovedCallbacks).forEach(callback => {
-				callback(conn.peer);
-			});
+			if (connOpenSuccessful) {
+				Object.values(PlayerRemovedCallbacks).forEach(callback => {
+					callback(conn.peer);
+				});
+			}
 
 			delete ConnectedPeers[conn.peer];
 			delete State.Players[conn.peer];
@@ -140,7 +162,47 @@ function initPlayer(conn) {
 
 	let initConnections = () => {
 		conn.on('data', (data) => {
-			if (data.type == Enum.SyncType.PlayerAdded) {
+			if (data.type === Enum.SyncType.OnConnect) {
+				if (data.method === Enum.Gamemode.Versus) {
+					if (!!State.GameMode) {
+						console.log("Already in game. Disconnecting.");
+						conn.close();
+						return;
+					}
+
+					console.log("1v1 invite incoming.");
+
+					Object.values(DataRecievedCallbacks).forEach(callback => {
+						callback({
+							type: Enum.SyncType.Invite,
+							id: data.id,
+							state: Enum.InviteState.Sent,
+						});
+					});
+				} else if (data.method !== State.GameMode) {
+					console.log("Invalid join method. Disconnecting.");
+					conn.close();
+				} else {
+					console.log(`Connected to ${conn.peer} succesfully.`);
+
+					if (!data.reply) {
+						sendData(Enum.SyncType.OnConnect, {
+							id: clientId,
+							method: State.GameMode,
+							reply: true,
+						}, conn);
+					}
+
+					connOpenSuccessful = true;
+					Object.values(PlayerAddedCallbacks).forEach(callback => {
+						callback(conn.peer);
+					});
+				}
+
+				return;
+			}
+
+			if (data.type === Enum.SyncType.PlayerAdded) {
 				if (data.id === clientId || ConnectedPeers[data.id]) return;
 
 				if (clientId < data.id) {
@@ -159,14 +221,28 @@ function initPlayer(conn) {
 				return;
 			}
 
-			if (data.type == Enum.SyncType.InvokeOtherPlayers) {
+			if (data.type === Enum.SyncType.InvokeOtherPlayers) {
+				if (State.GameMode !== Enum.Gamemode.FFA) return;
+
 				Object.keys(ConnectedPeers).forEach(id => {
-					if (id == conn.peer) return;
+					if (id === conn.peer) return;
 					console.log(`Sending other peer id to ${conn.peer}, with id ${id}.`)
 					sendData(Enum.SyncType.PlayerAdded, { id: id }, conn);
 				});
 
 				return;
+			}
+			
+			if (data.type === Enum.SyncType.Invite) {
+				if (data.state === Enum.InviteState.Accept) {
+					connOpenSuccessful = true;
+					Object.values(PlayerAddedCallbacks).forEach(callback => {
+						callback(conn.peer);
+					});
+				} else if (data.state === Enum.InviteState.Decline) {
+					console.log("Invite not accepted. Disconnecting.");
+					conn.close();
+				}
 			}
 
 			Object.values(DataRecievedCallbacks).forEach(callback => {
@@ -174,10 +250,21 @@ function initPlayer(conn) {
 			});
 		});
 
+		onDataSending(Enum.SyncType.Invite, (data) => {
+			if (data.state === Enum.InviteState.Accept) {
+				connOpenSuccessful = true;
+				Object.values(PlayerAddedCallbacks).forEach(callback => {
+					callback(conn.peer);
+				});
+			}
+		}, `${conn.peer}_INVITE`)
+
 		conn.on('close', handleDisconnect);
 		conn.on('error', handleDisconnect);
 
-		sendData(Enum.SyncType.InvokeOtherPlayers, {}, conn);
+		Object.values(PeerConnOpenedCallbacks).forEach(callback => {
+			callback(conn, conn.peer);
+		});
 	};
 
 	if (conn.open) {
@@ -214,7 +301,7 @@ export function sendData(type, data, conn) {
 	data.type = type;
 
 	Object.values(DataSendingCallbacks).forEach(callback => {
-		callback(data);
+		callback(data, conn);
 	});
 
 	if (conn) conn.send(data);
@@ -227,34 +314,41 @@ export function sendData(type, data, conn) {
 }
 
 /**
- * @template {string} K
  * @param {(id: string) => (void)} callback
  * @param {K} name
- * @returns {K}
+ * @returns {() => (void)}
  */
 export function onPlayerAdded(callback, name) {
 	PlayerAddedCallbacks[name] = callback;
-	return name;
+	return () => delete PlayerAddedCallbacks[name];
 }
 
 /**
- * @template {string} K
  * @param {(id: string) => (void)} callback
- * @param {K} name
- * @returns {K}
+ * @param {string} name
+ * @returns {() => (void)}
  */
 export function onPlayerRemoved(callback, name) {
 	PlayerRemovedCallbacks[name] = callback;
-	return name;
+	return () => delete PlayerRemovedCallbacks[name];
+}
+
+/**
+ * @param {(conn: any, id: string) => (void)} callback
+ * @param {string} name
+ * @returns {() => (void)}
+ */
+export function onPeerConnectionOpened(callback, name) {
+	PeerConnOpenedCallbacks[name] = callback;
+	return () => delete PeerConnOpenedCallbacks[name];
 }
 
 /**
  * @template {keyof SyncTypeData} T
- * @template {string} K
  * @param {T} type
  * @param {(data: SyncTypeData[T]) => (void)} callback
- * @param {K} name
- * @returns {K}
+ * @param {string} name
+ * @returns {() => (void)
  */
 export function onDataRecieved(type, callback, name) {
 	DataRecievedCallbacks[name] = (data) => {
@@ -262,24 +356,23 @@ export function onDataRecieved(type, callback, name) {
 			callback(data);
 		}
 	};
-	return name;
+	return () => delete DataRecievedCallbacks[name];
 }
 
 /**
  * @template {keyof SyncTypeData} T
- * @template {string} K
  * @param {T} type
- * @param {(data: SyncTypeData[T]) => (void)} callback
- * @param {K} name
- * @returns {K}
+ * @param {(data: SyncTypeData[T], conn?: any) => (void)} callback
+ * @param {string} name
+ * @returns {() => (void)
  */
 export function onDataSending(type, callback, name) {
-	DataSendingCallbacks[name] = (data) => {
+	DataSendingCallbacks[name] = (data, conn) => {
 		if (data && data.type === type) {
-			callback(data);
+			callback(data, conn);
 		}
 	};
-	return name;
+	return () => delete DataSendingCallbacks[name];
 }
 
 /**
@@ -311,7 +404,7 @@ export async function connectToPeer(id) {
 	conn.on('open', () => {
 		success = true;
 
-		console.log('Successfully connected to the host!')
+		console.log('Successfully connected to the host!');
 
 		initPlayer(conn);
 	});
@@ -323,7 +416,7 @@ export async function connectToPeer(id) {
 			if (success) break;
 			await sleep(100);
 		}
-		resolve(success)
+		resolve(success);
 	}).catch();
 
 	return success;

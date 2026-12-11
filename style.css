@@ -40,6 +40,7 @@ pre {
 	justify-content: flex-start;
 	align-items: flex-start;
 	z-index: 1000;
+	user-select: none;
 }
 
 /* Main Menu */
@@ -147,6 +148,7 @@ pre {
 	pointer-events: auto;
 	display: flex;
 	gap: 10px;
+	user-select: none;
 }
 
 .ui-panel button {
@@ -227,6 +229,7 @@ pre {
 	backdrop-filter: blur(var(--blur-amount));
 	box-shadow: 0 0 10vw rgba(255, 0, 50, 0.3) inset;
 	z-index: 999;
+	user-select: none;
 }
 
 .death-screen h1 {
@@ -275,6 +278,7 @@ pre {
 	gap: 15px;
 	z-index: 2000;
 	pointer-events: none;
+	user-select: none;
 }
 
 .leaderboard-panel h1 {
@@ -333,6 +337,7 @@ pre {
 	width: 100vw;
 	height: 100vh;
 	pointer-events: none;
+	user-select: none;
 }
 
 .player-tag {
@@ -369,4 +374,65 @@ pre {
 	height: 100%;
 	background: var(--accent-hover);
 	transition: width 0.1s ease;
+}
+
+/* 1v1 Invite */
+
+.invite {
+	position: fixed;
+	top: 20px;
+	right: 20px;
+	z-index: 50;
+	pointer-events: auto;
+	background: var(--bg-dark);
+	border: 1px solid var(--border-dark);
+	padding: 20px;
+	padding-top: 18px;
+	padding-bottom: 15px;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+	color: white;
+	box-shadow: 0 20px 40px var(--shadow-dark);
+	backdrop-filter: blur(var(--blur-amount));
+}
+
+.invite h1 {
+	margin: 0;
+	font-family: 'JetBrains Mono';
+	font-weight: 900;
+	font-size: 18px;
+	letter-spacing: 1px;
+	background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary));
+	background-clip: text;
+	-webkit-text-fill-color: transparent;
+	border-bottom: 1px solid var(--divider);
+	padding-bottom: 8px;
+	width: 100%;
+}
+
+.invite .row {
+	display: flex;
+	gap: 10px;
+	width: 100%;
+}
+
+.invite .row button {
+	flex: 1;
+	background: var(--bg-dark);
+	border: 1px solid var(--accent-primary);
+	color: var(--text-main);
+	font-family: 'JetBrains Mono';
+	font-weight: 400;
+	font-size: 14px;
+	padding: 10px 16px;
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+.invite .row button:hover {
+	background: var(--accent-hover);
+	border-color: var(--accent-hover);
+	transform: translateY(-4px);
 }

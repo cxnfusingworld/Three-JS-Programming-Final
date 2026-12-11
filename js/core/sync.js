@@ -1,7 +1,7 @@
 //~ Imports
 
 import * as THREE from 'three';
-import { getClientId, onDataRecieved, onPlayerAdded, onPlayerRemoved, sendData } from './net.js';
+import { getClientId, onDataRecieved, onPeerConnectionOpened, onPlayerAdded, onPlayerRemoved, sendData } from './net.js';
 import { State } from './state.js';
 import { Enum } from './enums.js';
 import { EffectRegistry } from './effectRegistry.js';
@@ -84,6 +84,10 @@ function removePlayer(id) {
 
 onPlayerAdded(syncPlayer, "ADD_PLAYER_SYNC");
 onPlayerRemoved(removePlayer, "REMOVE_PLAYER_SYNC");
+
+onPeerConnectionOpened((conn) => {
+	sendData(Enum.SyncType.InvokeOtherPlayers, {}, conn)
+}, "InvokePlayers")
 
 onDataRecieved(Enum.SyncType.PlayerUpdate, (data) => {
 	let playerData = State.Players[data.id];

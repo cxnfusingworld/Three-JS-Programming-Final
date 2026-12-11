@@ -2,13 +2,14 @@
 
 import * as THREE from "three";
 import { Enum } from "./enums.js";
-import { connectToPeer, getClientId, sendData } from "./net.js";
+import { connectToPeer, getClientId, onDataRecieved, onPeerConnectionOpened, sendData } from "./net.js";
 import { State } from "./state.js";
 import { sleep } from "./utils.js";
 
 //~ Constants
 
 const MainMenu = document.getElementById("main-menu");
+const Invite = document.getElementById("invite");
 const LobbyUI = document.getElementById("lobby-ui");
 const DeathScreen = document.getElementById("death-screen");
 
@@ -17,9 +18,13 @@ const HealthValue = document.getElementById("health-value");
 const MaxHealthValue = document.getElementById("max-health-value");
 
 const JoinButton = document.getElementById("btn-join");
+const FightButton = document.getElementById("btn-fight");
 const CopyButton = document.getElementById("btn-copy-code");
+const CopyButton2 = document.getElementById("btn-copy-code-2");
 const LeaveButton = document.getElementById("btn-leave");
 const RespawnButton = document.getElementById("btn-respawn");
+const AcceptButton = document.getElementById("invite-accept");
+const DeclineButton = document.getElementById("invite-decline");
 
 const OverheadVector = new THREE.Vector3();
 
@@ -95,7 +100,7 @@ export function updateLeaderboardUI() {
 		let row = document.createElement('div');
 		row.className = `leaderboard-row ${p.isLocal ? 'local-player' : ''}`;
 		row.innerHTML = `
-			<span>// [#${i + 1}] ${p.name}</span>
+			<span>[#${i + 1}] ${p.name}</span>
 			<span class="leaderboard-kills">[${p.kills}]</span>
 		`;
 		list.appendChild(row);
@@ -166,25 +171,52 @@ document.getElementById("btn-ffa").addEventListener("click", () => {
 	LobbyUI.style.display = "flex";
 	updateHealthUI(true);
 
-	State.GameMode = "FFA";
+	State.GameMode = Enum.Gamemode.FFA;
 });
 
 JoinButton.addEventListener("click", async () => {
 	let targetId = document.getElementById("input-room-code").value.trim();
 	if (!targetId) return;
 
+	State.GameMode = Enum.Gamemode.FFA;
+
+	let disconnect = onPeerConnectionOpened((conn) => sendData(Enum.SyncType.OnConnect, {
+		id: getClientId(),
+		method: Enum.Gamemode.FFA,
+	}, conn), "OnFFAJoined");
+
 	let success = await connectToPeer(targetId);
+	disconnect();
+
 	if (!success) {
+		State.GameMode = undefined;
 		console.log("Failed to connect to room.");
 		return;
 	}
-
-	State.GameMode = "FFA"
 
 	MainMenu.style.display = "none";
 	LobbyUI.style.display = "flex";
 	updateHealthUI(true);
 });
+
+FightButton.addEventListener("click", async () => {
+	let targetId = document.getElementById("input-player-code").value.trim();
+	if (!targetId) return;
+
+	let disconnect = onPeerConnectionOpened((conn) => sendData(Enum.SyncType.OnConnect, {
+		id: getClientId(),
+		method: Enum.Gamemode.Versus,
+	}, conn), "On1V1Joined");
+
+	let success = await connectToPeer(targetId);
+	if (!success) {
+		disconnect();
+		console.log("Failed to connect to player.");
+		return;
+	}
+
+	disconnect();
+})
 
 CopyButton.addEventListener("click", async () => {
 	if (State.CooldownManager.onCooldown("CopyCode")) return;
@@ -197,6 +229,19 @@ CopyButton.addEventListener("click", async () => {
 	let originalText = CopyButton.innerHTML;
 	CopyButton.textContent = "[Code Copied!]";
 	setTimeout(() => CopyButton.innerHTML = originalText, 1500);
+});
+
+CopyButton2.addEventListener("click", async () => {
+	if (State.CooldownManager.onCooldown("CopyCode2")) return;
+	State.CooldownManager.setCooldown("CopyCode2", 1500 / 1000);
+
+	let code = getClientId();
+	if (!code) return;
+
+	await navigator.clipboard.writeText(code);
+	let originalText = CopyButton2.innerHTML;
+	CopyButton2.textContent = "// [Copied!]";
+	setTimeout(() => CopyButton2.innerHTML = originalText, 1500);
 });
 
 LeaveButton.addEventListener("click", () => {
@@ -217,6 +262,45 @@ RespawnButton.addEventListener("click", () => {
 	if (!canRespawn) return;
 	resetState();
 });
+
+AcceptButton.addEventListener("click", () => {
+	State.GameMode = Enum.Gamemode.Versus
+
+	Invite.style.display = "none";
+	MainMenu.style.display = "none";
+	LobbyUI.style.display = "flex";
+	updateHealthUI(true);
+
+	sendData(Enum.SyncType.Invite, {
+		id: getClientId(),
+		state: Enum.InviteState.Accept,
+	})
+})
+
+DeclineButton.addEventListener("click", () => {
+	Invite.style.display = "none";
+	sendData(Enum.SyncType.Invite, {
+		id: getClientId(),
+		state: Enum.InviteState.Decline,
+	})
+})
+
+onDataRecieved(Enum.SyncType.Invite, (data) => {
+	if (!!State.GameMode) return;
+	if (data.state === Enum.InviteState.Sent) {
+		let plrData = State.Players[data.id];
+		if (!plrData) return;
+
+		Invite.style.display = "flex";
+	} else if (data.state === Enum.InviteState.Accept) {
+		State.GameMode = Enum.Gamemode.Versus
+
+		Invite.style.display = "none";
+		MainMenu.style.display = "none";
+		LobbyUI.style.display = "flex";
+		updateHealthUI(true);
+	}
+}, "INVITE")
 
 updateLeaderboardUI();
 

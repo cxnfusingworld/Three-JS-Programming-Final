@@ -36,18 +36,32 @@
 		<div id="main-menu" class="menu-screen">
 			<h1>[Three.js Programming Final]</h1>
 			<button id="btn-ffa">// [Host FFA]</button>
-			<button id="btn-teams">// [Host Elimination]</button>
 
 			<div class="join-row">
 				<secondary_button id="btn-join">// [Join]</secondary_button>
 				<input type="text" id="input-room-code" autocomplete=off placeholder="[Room Code...]" />
+			</div>
+
+			<div class="join-row">
+				<secondary_button id="btn-fight">// [1v1]</secondary_button>
+				<input type="text" id="input-player-code" autocomplete=off placeholder="[Player Code...]" />
+			</div>
+			
+			<button id="btn-copy-code-2">// [Copy Code]</button>
+		</div>
+
+		<div id="invite" class="invite" style="display: none;">
+			<h1>[Incoming 1v1 Request]</h1>
+			<div class="row">
+				<button id="invite-accept">[Accept]</button>
+				<button id="invite-decline">[Decline]</button>
 			</div>
 		</div>
 
 		<!-- In-Game UI -->
 
 		<div id="lobby-ui" class="ui-panel" style="display: none;">
-			<button id="btn-copy-code" title="Click to copy">[Copy ID]<span id="room-code-display"></span></button>
+			<button id="btn-copy-code" title="Click to copy">[Copy Code]<span id="room-code-display"></span></button>
 			<button id="btn-leave">[Leave]</button>
 		</div>
 
@@ -59,7 +73,7 @@
 			</div>
 		</div>
 	</div>
-		
+
 	<!-- World UI -->
 	<div id="world-ui"></div>
 
