@@ -130,6 +130,7 @@ function initPlayer(conn) {
 
 	if (Object.keys(ConnectedPeers).length >= 1 && State.GameMode === Enum.Gamemode.Versus) {
 		console.log("Cannot initialize new player while in 1v1.");
+		conn.close();
 		return;
 	}
 
@@ -183,7 +184,7 @@ function initPlayer(conn) {
 							state: Enum.InviteState.Sent,
 						});
 					});
-					
+
 					return;
 				} else if (data.method !== State.GameMode) {
 					console.log("Invalid join method. Disconnecting.");
