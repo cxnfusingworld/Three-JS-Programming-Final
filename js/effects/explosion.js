@@ -12,6 +12,7 @@ import { getClientId } from '../core/net.js';
  *  y: number,
  *  z: number,
  *  radius: number,
+ *  hitRadius?: number,
  *  color?: THREE.Color,
  *  emissiveIntensity?: number,
  *  startOpacity?: number,
@@ -69,7 +70,7 @@ export function Explosion(data) {
 				let dz = player.Mesh.position.z - data.z;
 				let distance = Math.sqrt(dx ** 2 + dy ** 2 + dz ** 2);
 
-				if (distance <= currentScale) {
+				if (distance <= progress * (data.hitRadius || data.radius)) {
 					hitPlayers.add(playerId);
 					console.log(`Explosion hit player: ${playerId}!`);
 					data.onHit(playerId);
@@ -87,7 +88,7 @@ export function Explosion(data) {
 			geometry.dispose();
 			material.dispose();
 		}
-	};
+	}
 
 	requestAnimationFrame(update);
 }

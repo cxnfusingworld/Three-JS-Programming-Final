@@ -56,7 +56,7 @@ class EffectRegistryCreator {
 			"Explosion": Explosion,
 			"Shockwave": Shockwave,
 			"Fireball": Fireball,
-		};
+		}
 	}
 
 	/**

@@ -14,7 +14,7 @@ const TemplateData = {
 	PlayerName: "Warrior",
 	Currency: 0,
 	Level: 1,
-};
+}
 
 //~ Public API
 

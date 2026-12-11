@@ -7,7 +7,7 @@ import { InputHandler } from '../core/utils.js';
 
 //~ Public API
 
-export class Sword {
+export class Gun {
 	/**
 	 * @param {THREE.scene} scene
 	 * @param {Player} player

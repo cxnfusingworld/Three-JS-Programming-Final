@@ -29,5 +29,5 @@ export const Enum = Object.freeze({
 		"Sent": "SENT",
 		"Accept": "ACCEPT",
 		"Decline": "DECLINE",
-	})
+	}),
 });

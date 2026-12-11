@@ -89,7 +89,7 @@ export function Fireball(data) {
 		}
 
 		requestAnimationFrame(update);
-	};
+	}
 
 	requestAnimationFrame(update);
 }

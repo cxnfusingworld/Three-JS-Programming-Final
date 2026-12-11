@@ -93,7 +93,7 @@ export function Shockwave(data) {
 			geometry.dispose();
 			material.dispose();
 		}
-	};
+	}
 
 	requestAnimationFrame(update);
 }

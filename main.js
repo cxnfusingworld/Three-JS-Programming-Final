@@ -31,7 +31,7 @@ const camera = new THREE.OrthographicCamera(-Config.VIEW_SIZE * aspectRatio, Con
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 
 const input = new InputHandler(clock);
-const cooldownManager = new CooldownManager(clock)
+const cooldownManager = new CooldownManager(clock);
 const world = new World(scene, camera);
 const player = new Player(scene, input, camera, world.floor);
 

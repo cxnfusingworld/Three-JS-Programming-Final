@@ -87,7 +87,7 @@ onPlayerRemoved(removePlayer, "REMOVE_PLAYER_SYNC");
 
 onPeerConnectionOpened((conn) => {
 	sendData(Enum.SyncType.InvokeOtherPlayers, {}, conn)
-}, "InvokePlayers")
+}, "InvokePlayers");
 
 onDataRecieved(Enum.SyncType.PlayerUpdate, (data) => {
 	let playerData = State.Players[data.id];

@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 
-import { Sword } from './sword.js'
+import { Gun } from './gun.js'
 
 import { Config } from '../core/config.js'
 import { State } from '../core/state.js';
@@ -29,7 +29,7 @@ export class Player {
 		this.input = input;
 		this.world = State.World;
 
-		this.sword = new Sword(scene, this, input);
+		this.gun = new Gun(scene, this, input);
 
 		this.speed = Config.WALK_SPEED;
 		this.acceleration = Config.WALK_ACCELERATION;
@@ -57,7 +57,7 @@ export class Player {
 			if (input.code === "KeyQ") AbilityHandler.useAbility("Dash");
 			if (input.code === "KeyE") AbilityHandler.useAbility("GroundPound");
 			if (input.code === "KeyF") AbilityHandler.useAbility("Fireball");
-		})
+		});
 	}
 
 	//~ Public Methods
@@ -102,7 +102,7 @@ export class Player {
 		this.velocity.z = THREE.MathUtils.lerp(this.velocity.z, targetZ, this.acceleration * dt);
 
 		if (this.input.wasKeyDown('Space', Config.JUMP_BUFFER) && this.isGrounded) {
-			this.velocity.y = this.jumpForce + Math.max(0, this.velocity.y)
+			this.velocity.y = this.jumpForce + Math.max(0, this.velocity.y);
 			this.isGrounded = false;
 		}
 
@@ -126,7 +126,7 @@ export class Player {
 
 		State.World.collider.position.y = this.mesh.position.y;
 
-		this.sword.update(dt);
+		this.gun.update(dt);
 
 		sendData(Enum.SyncType.PlayerUpdate, {
 			id: getClientId(),

@@ -22,7 +22,7 @@ const AbilityRegistry = {
 	"Dash": Dash,
 	"GroundPound": GroundPound,
 	"Fireball": Fireball,
-};
+}
 
 //~ Public API
 

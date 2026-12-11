@@ -11,7 +11,7 @@ import { State } from './state.js';
  *  y?: number,
  *  z?: number,
  *  scalar?: number,
- *  applyType?: "add" | "subtract" | "multiply" | "divide"
+ *  applyType?: "add" | "subtract" | "multiply" | "divide" | "set" | "max"
  * }} ApplyVelocityData
  */
 
@@ -61,7 +61,7 @@ export class InputHandler {
 			Object.values(this.mouseMovedCallbacks).forEach(callback => {
 				callback(input);
 			});
-		})
+		});
 	}
 
 	/**
@@ -171,10 +171,17 @@ export function applyVelocity(data) {
 	let veloc = new THREE.Vector3(data.x || 0, data.y || 0, data.z || 0).multiplyScalar(data.scalar || 1);
 	let applyType = data.applyType || "add";
 
-	if (applyType == "add") State.Player.velocity.add(veloc);
-	else if (applyType == "subtract") State.Player.velocity.sub(veloc);
-	else if (applyType == "multiply") State.Player.velocity.multiply(veloc);
-	else if (applyType == "divide") State.Player.velocity.divide(veloc);
+	if (applyType === "add") State.Player.velocity.add(veloc);
+	else if (applyType === "subtract") State.Player.velocity.sub(veloc);
+	else if (applyType === "multiply") State.Player.velocity.multiply(veloc);
+	else if (applyType === "divide") State.Player.velocity.divide(veloc);
+	else if (applyType === "set" || applyType === "max") { 
+		let max = applyType === "max";
+		if (data.x) veloc.x = max && Math.max(data.x, State.Player.velocity.x) || data.x;
+		if (data.y) veloc.y = max && Math.max(data.y, State.Player.velocity.y) || data.y;
+		if (data.z) veloc.z = max && Math.max(data.z, State.Player.velocity.z) || data.z;
+		State.Player.velocity.copy(veloc);
+	}
 }
 
 /**

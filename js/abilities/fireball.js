@@ -50,7 +50,7 @@ export class FireballAbility {
 			y: player.mesh.position.y,
 			z: player.mesh.position.z,
 			radius: 0.5,
-			hitRadius: 0.1,
+			hitRadius: 0.2,
 
 			speed: 10,
 			dirX: direction.x,
@@ -70,6 +70,7 @@ export class FireballAbility {
 					y: finalPos.y - 0.5,
 					z: finalPos.z,
 					radius: 4,
+					hitRadius: 5.5,
 
 					color: new THREE.Color().setRGB(1, 0.3, 0),
 					startOpacity: 0.2,
@@ -80,7 +81,7 @@ export class FireballAbility {
 					canHitSelf: true,
 					onHit: (id) => {
 						if (id === getClientId()) {
-							applyVelocity({ y: 20 });
+							applyVelocity({ y: 20, applyType: "max" });
 							return;
 						}
 
@@ -89,11 +90,11 @@ export class FireballAbility {
 						if (!conn) return;
 
 						sendData(Enum.SyncType.Damage, { id: getClientId(), damage: 25 }, conn);
-						sendData(Enum.SyncType.ApplyVelocity, { y: 20 }, conn);
+						sendData(Enum.SyncType.ApplyVelocity, { y: 20, applyType: "max" }, conn);
 					}
-				}, true)
+				}, true);
 			}
-		}, true)
+		}, true);
 
 		return true;
 	}

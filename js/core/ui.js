@@ -216,7 +216,7 @@ FightButton.addEventListener("click", async () => {
 	}
 
 	disconnect();
-})
+});
 
 CopyButton.addEventListener("click", async () => {
 	if (State.CooldownManager.onCooldown("CopyCode")) return;
@@ -274,16 +274,16 @@ AcceptButton.addEventListener("click", () => {
 	sendData(Enum.SyncType.Invite, {
 		id: getClientId(),
 		state: Enum.InviteState.Accept,
-	})
-})
+	});
+});
 
 DeclineButton.addEventListener("click", () => {
 	Invite.style.display = "none";
 	sendData(Enum.SyncType.Invite, {
 		id: getClientId(),
 		state: Enum.InviteState.Decline,
-	})
-})
+	});
+});
 
 onDataRecieved(Enum.SyncType.Invite, (data) => {
 	if (data.state === Enum.InviteState.Sent) {
@@ -296,7 +296,7 @@ onDataRecieved(Enum.SyncType.Invite, (data) => {
 		LobbyUI.style.display = "flex";
 		updateHealthUI(true);
 	}
-}, "INVITE")
+}, "INVITE");
 
 updateLeaderboardUI();
 

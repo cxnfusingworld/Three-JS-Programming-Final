@@ -69,7 +69,7 @@ import { sleep } from './utils.js';
  *  y?: number,
  *  z?: number,
  *  scalar?: number,
- *  applyType?: "add" | "subtract" | "multiply" | "divide"
+ *  applyType?: "add" | "subtract" | "multiply" | "divide" | "set" | "max"
  * }} SyncType_ApplyVelocity
  */
 
@@ -113,7 +113,7 @@ const PlayerRemovedCallbacks = {};
 const PeerConnOpenedCallbacks = {};
 
 const PendingInvites = {};
-const ConnectedPeers = {}
+const ConnectedPeers = {};
 
 //~ Variables
 
@@ -152,7 +152,7 @@ function initPlayer(conn) {
 			delete ConnectedPeers[conn.peer];
 			delete State.Players[conn.peer];
 		}
-	};
+	}
 
 	let initConnections = () => {
 		conn.on('data', (data) => {
@@ -207,7 +207,7 @@ function initPlayer(conn) {
 							Kills: 0,
 							Health: 100,
 						}
-					};
+					}
 
 					connOpenSuccessful = true;
 					Object.values(PlayerAddedCallbacks).forEach(callback => {
@@ -228,7 +228,7 @@ function initPlayer(conn) {
 					});
 				}
 
-				let conn = peer.connect(data.id)
+				let conn = peer.connect(data.id);
 
 				conn.on('open', () => {
 					initPlayer(conn);
@@ -242,7 +242,7 @@ function initPlayer(conn) {
 
 				Object.keys(ConnectedPeers).forEach(id => {
 					if (id === conn.peer) return;
-					console.log(`Sending other peer id to ${conn.peer}, with id ${id}.`)
+					console.log(`Sending other peer id to ${conn.peer}, with id ${id}.`);
 					sendData(Enum.SyncType.PlayerAdded, { id: id }, conn);
 				});
 
@@ -260,7 +260,7 @@ function initPlayer(conn) {
 							Kills: 0,
 							Health: 100,
 						}
-					};
+					}
 					connOpenSuccessful = true;
 					Object.values(PlayerAddedCallbacks).forEach(callback => {
 						callback(conn.peer);
@@ -305,7 +305,7 @@ function initPlayer(conn) {
 		Object.values(PeerConnOpenedCallbacks).forEach(callback => {
 			callback(conn, conn.peer);
 		});
-	};
+	}
 
 	if (conn.open) {
 		initConnections();
@@ -395,7 +395,7 @@ export function onDataRecieved(type, callback, name) {
 		if (data && data.type === type) {
 			callback(data);
 		}
-	};
+	}
 	return () => delete DataRecievedCallbacks[name];
 }
 
@@ -411,7 +411,7 @@ export function onDataSending(type, callback, name) {
 		if (data && data.type === type) {
 			callback(data, conn);
 		}
-	};
+	}
 	return () => delete DataSendingCallbacks[name];
 }
 
